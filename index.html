@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌上西安 · 美景之旅</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'KaiTi', serif;
+    overflow: hidden;
+    height: 100vh;
+    background: #000;
+    color: white;
+  }
+  
+  .scene {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1s ease;
+    background-size: cover;
+    background-position: center;
+  }
+  
+  .scene.active {
+    opacity: 1;
+    z-index: 10;
+  }
+  
+  .scene::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, 
+      rgba(0,0,0,0.3) 0%, 
+      rgba(0,0,0,0.1) 50%, 
+      rgba(0,0,0,0.5) 100%
+    );
+  }
+  
+  .scene-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 40px;
+    max-width: 800px;
+    animation: fadeInUp 1s ease-out;
+  }
+  
+  @keyframes fadeInUp {
+    from { 
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .scene-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  
+  .scene-title {
+    font-size: 56px;
+    margin-bottom: 20px;
+    text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+    font-weight: normal;
+  }
+  
+  .scene-desc {
+    font-size: 20px;
+    line-height: 1.8;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+    margin-bottom: 30px;
+    opacity: 0.95;
+  }
+  
+  .scene-poetry {
+    font-size: 24px;
+    font-style: italic;
+    opacity: 0.9;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+    margin-top: 20px;
+    line-height: 1.6;
+  }
+  
+  .controls {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  
+  .nav-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .nav-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.1);
+  }
+  
+  .progress {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .progress-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .progress-dot.active {
+    background: white;
+    width: 30px;
+    border-radius: 6px;
+  }
+  
+  .auto-play {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    z-index: 100;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .auto-play:hover {
+    background: rgba(255,255,255,0.3);
+  }
+  
+  .location {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    z-index: 100;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-size: 16px;
+  }
+  
+  @media (max-width: 768px) {
+    .scene-title { font-size: 36px; }
+    .scene-desc { font-size: 16px; }
+    .scene-poetry { font-size: 18px; }
+    .scene-icon { font-size: 60px; }
+    .controls { bottom: 20px; }
+    .nav-btn { width: 50px; height: 50px; font-size: 20px; }
+    .location, .auto-play { 
+      font-size: 12px; 
+      padding: 8px 16px;
+      top: 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="location">📍 西安</div>
+<button class="auto-play" onclick="toggleAutoPlay()">⏯️ 自动播放</button>
+
+<!-- 兵马俑 -->
+<div class="scene active" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);">
+  <div class="scene-content">
+    <div class="scene-icon">🏛️</div>
+    <div class="scene-title">秦始皇兵马俑</div>
+    <div class="scene-desc">
+      世界第八大奇迹<br>
+      8000余尊陶俑，千人千面<br>
+      沉睡两千年的地下军团
+    </div>
+    <div class="scene-poetry">
+      "秦王扫六合，虎视何雄哉"<br>
+      —— 李白
+    </div>
+  </div>
+</div>
+
+<!-- 大雁塔 -->
+<div class="scene" style="background: linear-gradient(135deg, #FF6B6B 0%, #FFA07A 50%, #FFD700 100%);">
+  <div class="scene-content">
+    <div class="scene-icon">🗼</div>
+    <div class="scene-title">大雁塔</div>
+    <div class="scene-desc">
+      玄奘法师取经归来<br>
+      存放佛经的千年古塔<br>
+      夜晚音乐喷泉如梦似幻
+    </div>
+    <div class="scene-poetry">
+      "塔势如涌出，孤高耸天宫"<br>
+      —— 岑参
+    </div>
+  </div>
+</div>
+
+<!-- 钟楼 -->
+<div class="scene" style="background: linear-gradient(135deg, #4A90E2 0%, #87CEEB 100%);">
+  <div class="scene-content">
+    <div class="scene-icon">🔔</div>
+    <div class="scene-title">钟楼鼓楼</div>
+    <div class="scene-desc">
+      晨钟暮鼓<br>
+      古城中心的地标双塔<br>
+      夜色中金碧辉煌
+    </div>
+    <div class="scene-poetry">
+      "钟鼓楼前街路分，烟花处处扑人来"
+    </div>
+  </div>
+</div>
+
+<!-- 城墙 -->
+<div class="scene" style="background: linear-gradient(135deg, #2C3E50 0%, #34495E 50%, #5D6D7E 100%);">
+  <div class="scene-content">
+    <div class="scene-icon">🏯</div>
+    <div class="scene-title">西安城墙</div>
+    <div class="scene-desc">
+      中国现存最完整的古城墙<br>
+      13.74公里，骑行赏景<br>
+      日落时分，古今交融
+    </div>
+    <div class="scene-poetry">
+      "长安城墙十三里，<br>
+      日暮乡关何处是"
+    </div>
+  </div>
+</div>
+
+<!-- 华清池 -->
+<div class="scene" style="background: linear-gradient(135deg, #48C9B0 0%, #76D7C4 100%);">
+  <div class="scene-content">
+    <div class="scene-icon">♨️</div>
+    <div class="scene-title">华清池</div>
+    <div class="scene-desc">
+      杨贵妃沐浴的温泉宫<br>
+      骊山脚下，烟雾氤氲<br>
+      千古爱情传说地
+    </div>
+    <div class="scene-poetry">
+      "春寒赐浴华清池，<br>
+      温泉水滑洗凝脂"<br>
+      —— 白居易《长恨歌》
+    </div>
+  </div>
+</div>
+
+<!-- 回民街 -->
+<div class="scene" style="background: linear-gradient(135deg, #E67E22 0%, #F39C12 100%);">
+  <div class="scene-content">
+    <div class="scene-icon">🍜</div>
+    <div class="scene-title">回民街</div>
+    <div class="scene-desc">
+      西安美食的灵魂<br>
+      肉夹馍、羊肉泡馍、凉皮<br>
+      烟火气最浓的地方
+    </div>
+    <div class="scene-poetry">
+      "长安一片月，万户捣衣声"<br>
+      如今是万家飘香时
+    </div>
+  </div>
+</div>
+
+<!-- 大唐不夜城 -->
+<div class="scene" style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 50%, #C39BD3 100%);">
+  <div class="scene-content">
+    <div class="scene-icon">🌙</div>
+    <div class="scene-title">大唐不夜城</div>
+    <div class="scene-desc">
+      霓虹璀璨，华灯初上<br>
+      盛唐气象今日重现<br>
+      夜色中最美的西安
+    </div>
+    <div class="scene-poetry">
+      "九天阊阖开宫殿，<br>
+      万国衣冠拜冕旒"<br>
+      —— 王维
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="nav-btn" onclick="prevScene()">←</button>
+  <div class="progress">
+    <div class="progress-dot active" onclick="goToScene(0)"></div>
+    <div class="progress-dot" onclick="goToScene(1)"></div>
+    <div class="progress-dot" onclick="goToScene(2)"></div>
+    <div class="progress-dot" onclick="goToScene(3)"></div>
+    <div class="progress-dot" onclick="goToScene(4)"></div>
+    <div class="progress-dot" onclick="goToScene(5)"></div>
+    <div class="progress-dot" onclick="goToScene(6)"></div>
+  </div>
+  <button class="nav-btn" onclick="nextScene()">→</button>
+</div>
+
+<script>
+let currentScene = 0;
+let autoPlayInterval = null;
+const scenes = document.querySelectorAll('.scene');
+const dots = document.querySelectorAll('.progress-dot');
+
+function showScene(index) {
+  scenes.forEach(s => s.classList.remove('active'));
+  dots.forEach(d => d.classList.remove('active'));
+  
+  scenes[index].classList.add('active');
+  dots[index].classList.add('active');
+  currentScene = index;
+}
+
+function nextScene() {
+  const next = (currentScene + 1) % scenes.length;
+  showScene(next);
+}
+
+function prevScene() {
+  const prev = (currentScene - 1 + scenes.length) % scenes.length;
+  showScene(prev);
+}
+
+function goToScene(index) {
+  showScene(index);
+}
+
+function toggleAutoPlay() {
+  if (autoPlayInterval) {
+    clearInterval(autoPlayInterval);
+    autoPlayInterval = null;
+    document.querySelector('.auto-play').textContent = '▶️ 自动播放';
+  } else {
+    autoPlayInterval = setInterval(nextScene, 4000);
+    document.querySelector('.auto-play').textContent = '⏸️ 暂停';
+  }
+}
+
+// 键盘控制
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') prevScene();
+  if (e.key === 'ArrowRight') nextScene();
+  if (e.key === ' ') toggleAutoPlay();
+});
+
+// 触摸滑动
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+});
+
+document.addEventListener('touchend', (e) => {
+  touchEndX = e.changedTouches[0].screenX;
+  if (touchStartX - touchEndX > 50) nextScene();
+  if (touchEndX - touchStartX > 50) prevScene();
+});
+</script>
+
+</body>
+</html>
